@@ -48,8 +48,10 @@ const PRODUCTS = {
   "quiet-mind":    { name: "Quiet the Mind Remedy", price: 6.5 },
   "menstrual-mix": { name: "Menstrual Mix", price: 6.25 },
   "oregano-eo":    { name: "Oregano Essential Oil", price: 14.0, oil: true },
+  // Set the price here and remove soldOut (and soon on the website) to start selling
+  "copper-bracelet": { name: "Copper Bracelet", price: 0, bracelet: true, soldOut: true },
 };
-// Dried herbs sell by weight, oils by volume
+// Dried herbs sell by weight, oils by volume, bracelets by wrist size
 const SIZES = {
   "1oz":   { label: "1 oz", mult: 1, kind: "herb" },
   "4oz":   { label: "4 oz", mult: 3.4, kind: "herb" },
@@ -57,6 +59,9 @@ const SIZES = {
   "1floz": { label: "1 fl oz", mult: 1, kind: "oil" },
   "2floz": { label: "2 fl oz", mult: 1.8, kind: "oil" },
   "4floz": { label: "4 fl oz", mult: 3.2, kind: "oil" },
+  small:   { label: "Small", mult: 1, kind: "bracelet" },
+  medium:  { label: "Medium", mult: 1, kind: "bracelet" },
+  large:   { label: "Large", mult: 1, kind: "bracelet" },
 };
 const SHIPPING_CENTS = 695, FREE_AT_CENTS = 5000, EXPRESS_CENTS = 900;
 const TAX_PERCENT = "7.25";   // sales tax on products, not shipping. Keep in sync with the website's TAX_RATE.
@@ -91,7 +96,7 @@ export default {
     for (const it of items) {
       const p = PRODUCTS[String(it.id)], s = SIZES[String(it.size)];
       const qty = Math.round(Number(it.qty));
-      if (!p || !s || s.kind !== (p.oil ? "oil" : "herb") || !(qty >= 1 && qty <= 50)) return json({ error: "Your basket has an item we don't recognize. Refresh the page and try again." }, 400, headers);
+      if (!p || !s || s.kind !== (p.oil ? "oil" : p.bracelet ? "bracelet" : "herb") || !(qty >= 1 && qty <= 50)) return json({ error: "Your basket has an item we don't recognize. Refresh the page and try again." }, 400, headers);
       if (p.soldOut) return json({ error: `Sorry, ${p.name} is out of stock. Remove it from your basket and try again.` }, 400, headers);
       const cents = p.prices && p.prices[String(it.size)] != null
         ? Math.round(p.prices[String(it.size)] * 100)  // set per-size price, same as the website
