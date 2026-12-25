@@ -124,6 +124,13 @@ select.sort { background: var(--surface-solid); border: 1px solid var(--line-sof
 .sizes { display: flex; gap: 6px; margin-top: auto; padding-top: 6px; }
 .size { flex: 1; border: 1px solid var(--line-soft); background: transparent; border-radius: 8px; padding: 6px 4px; font-size: 12.5px; line-height: 1.2; text-align: center; color: var(--muted); }
 .size b { display: block; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 14px; color: var(--ink); }
+.size .thumb { display: block; width: 60px; height: 100px; max-width: 100%; margin: 0 auto 6px; border-radius: 6px; }
+/* Full-width card for products picked from one group photo (copper bracelets) */
+.card.wide { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.card.wide .swatch { aspect-ratio: auto; background: #fff; border-bottom: 0; border-right: 1px solid var(--line); min-height: 220px; }
+.card.wide .swatch::before, .card.wide .photo-bg { display: none; }
+.card.wide .sizes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 860px) { .card.wide { grid-template-columns: minmax(0, 1fr); } .card.wide .swatch { aspect-ratio: 1600 / 824; min-height: 0; border-right: 0; border-bottom: 1px solid var(--line); } }
 .size[aria-pressed="true"] { border-color: var(--gold); background: rgba(232, 185, 84, .12); color: var(--gold-hi); }
 .add { border: 0; background: linear-gradient(180deg, var(--gold-hi), var(--gold)); color: var(--gold-ink); border-radius: 8px; padding: 10px; font-weight: 600; }
 .add:hover { box-shadow: 0 0 18px rgba(232, 185, 84, .5); }
@@ -402,9 +409,15 @@ const SIZES = [
   { id: "1floz", label: "1 fl oz", mult: 1, kind: "oil" },
   { id: "2floz", label: "2 fl oz", mult: 1.8, kind: "oil" },
   { id: "4floz", label: "4 fl oz", mult: 3.2, kind: "oil" },
-  { id: "small", label: "Small", mult: 1, kind: "bracelet" },
-  { id: "medium", label: "Medium", mult: 1, kind: "bracelet" },
-  { id: "large", label: "Large", mult: 1, kind: "bracelet" },
+  // x: where that numbered bracelet sits in images/copper-bracelets.jpg (1600px wide)
+  { id: "style1", label: "Style 1", mult: 1, kind: "bracelet", x: 258 },
+  { id: "style2", label: "Style 2", mult: 1, kind: "bracelet", x: 446 },
+  { id: "style3", label: "Style 3", mult: 1, kind: "bracelet", x: 615 },
+  { id: "style4", label: "Style 4", mult: 1, kind: "bracelet", x: 768 },
+  { id: "style5", label: "Style 5", mult: 1, kind: "bracelet", x: 908 },
+  { id: "style6", label: "Style 6", mult: 1, kind: "bracelet", x: 1045 },
+  { id: "style7", label: "Style 7", mult: 1, kind: "bracelet", x: 1190 },
+  { id: "style8", label: "Style 8", mult: 1, kind: "bracelet", x: 1350 },
 ];
 const KINDS = { oils: "oil", copper: "bracelet" };   // every other category sells by weight
 const sizesFor = p => SIZES.filter(s => s.kind === (KINDS[p.cat] || "herb"));
@@ -457,7 +470,7 @@ const PRODUCTS = [
   { id: "quiet-mind", name: "Quiet the Mind Remedy", latin: "Chamomile · Lavender · Lemon balm · Valerian root", cat: "remedies", origin: "Blended in house", cut: "Loose-leaf blend", price: 6.5, color: "#4B3F8C", shape: "cup", tag: "New", img: "images/quiet-mind.jpg", desc: "Soft chamomile, floral lavender and lemon balm with earthy valerian root, for a slow evening cup. May cause drowsiness. Avoid with sleep aids, sedatives or alcohol, and during pregnancy." },
   { id: "menstrual-mix", name: "Menstrual Mix", latin: "Red rose · Hibiscus · Spearmint · Ceylon cinnamon", cat: "remedies", origin: "Blended in house", cut: "Loose-leaf blend", price: 6.25, color: "#B3263F", shape: "cup", tag: "New", img: "images/menstrual-mix.jpg", desc: "Red rose petals and tart hibiscus with cool spearmint and warm cinnamon, a comforting cup for your cycle. Not for use during pregnancy." },
   { id: "oregano-eo", name: "Oregano Essential Oil", latin: "Origanum vulgare", cat: "oils", origin: "Turkey", cut: "Steam-distilled", price: 14.0, color: "#6B7A2E", shape: "drop", img: "images/oregano-oil.jpg", desc: "Warm, spicy, herbaceous oil rich in carvacrol. Very strong: dilute well before skin use. Not for children or pregnancy." },
-  { id: "copper-bracelet", name: "Copper Bracelet", latin: "Copper jewelry", cat: "copper", origin: "Three wrist sizes", cut: "", price: 0, color: "#B8693A", shape: "bracelet", soldOut: true, soon: true, desc: "Warm-toned copper to wear alone or stacked. Copper naturally darkens with wear and can leave a harmless green mark on skin that washes off." },
+  { id: "copper-bracelet", name: "Copper Bracelet", latin: "Copper jewelry", cat: "copper", origin: "Eight styles", cut: "$35.00 each", price: 35, color: "#B8693A", shape: "bracelet", img: "images/copper-bracelets.jpg", desc: "Match the number in the photo to pick your style. Wear one alone or stack a few. Copper naturally darkens with wear and can leave a harmless green mark on skin that washes off." },
 ];
 
 const SHAPES = {
@@ -477,6 +490,8 @@ const priceFor = (p, sizeId) => {
   const s = SIZES.find(s => s.id === sizeId);
   return Math.round(p.price * s.mult * 4) / 4 - (s.mult > 1 ? 0.05 : 0);
 };
+// CSS for a w x h close-up of one numbered bracelet, at k times the photo's 1600px size
+const closeUp = (p, s, w, h, k) => `background:#fff url('${p.img}') ${Math.round(w / 2 - s.x * k)}px ${Math.round(h / 2 - 315 * k)}px / ${1600 * k}px auto no-repeat`;
 const lotCode = p => "LOT " + (p.id.slice(0, 3).toUpperCase()) + "-26" + String((p.id.length * 7) % 12 + 1).padStart(2, "0");
 
 const store = {
@@ -514,7 +529,7 @@ function renderGrid() {
   }
   $("grid").innerHTML = list.map(p => {
     const sel = state.size[p.id] || sizesFor(p)[0].id;
-    return `<article class="card">
+    return `<article class="card${p.cat === "copper" ? " wide" : ""}">
       <div class="swatch" style="--c:${p.color};color:${p.color}">
         ${p.cat === "copper" ? "" : `<span class="lot">${lotCode(p)}</span>`}
         ${p.soldOut ? `<span class="tag out">${p.soon ? "Coming soon" : "Out of stock"}</span>` : p.tag ? `<span class="tag">${p.tag}</span>` : ""}
@@ -524,8 +539,8 @@ function renderGrid() {
         <div><h3>${p.name}</h3><div class="latin">${p.latin}</div></div>
         <div class="meta"><span>${p.origin}</span><span>${p.cut}</span></div>
         <p class="desc">${p.desc}</p>
-        <div class="sizes" role="group" aria-label="Choose size for ${p.name}">
-          ${sizesFor(p).map(s => `<button class="size" data-id="${p.id}" data-size="${s.id}" aria-pressed="${sel === s.id}">${s.label}${p.soon ? "" : `<b>${money(priceFor(p, s.id))}</b>`}</button>`).join("")}
+        <div class="sizes" role="group" aria-label="Choose ${p.cat === "copper" ? "style" : "size"} for ${p.name}">
+          ${sizesFor(p).map(s => `<button class="size" data-id="${p.id}" data-size="${s.id}" aria-pressed="${sel === s.id}">${s.x ? `<i class="thumb" style="${closeUp(p, s, 60, 100, .36)}"></i>` : ""}${s.label}${p.soon || s.x ? "" : `<b>${money(priceFor(p, s.id))}</b>`}</button>`).join("")}
         </div>
         ${p.soldOut ? `<button class="add" disabled>${p.soon ? "Coming soon" : "Out of stock"}</button>` : `<button class="add" data-add="${p.id}">Add ${SIZES.find(s => s.id === sel).label} to basket</button>`}
       </div>
@@ -600,7 +615,7 @@ function renderCart() {
     ${state.cart.map((l, i) => {
       const p = PRODUCTS.find(p => p.id === l.id), s = SIZES.find(s => s.id === l.size);
       return `<div class="line">
-        <div class="dot${p.img ? " has-photo" : ""}" style="background-color:${p.color}${p.img ? `;background-image:url('${p.img}')` : ""}"></div>
+        <div class="dot${p.img ? " has-photo" : ""}" style="${s.x ? closeUp(p, s, 48, 48, .3) : `background-color:${p.color}`}${s.x ? "" : p.img ? `;background-image:url('${p.img}')` : ""}"></div>
         <div style="min-width:0"><div class="name">${p.name}</div><div class="sub">${s.label} · ${money(priceFor(p, l.size))} each</div>
           <div class="qty"><button data-dec="${i}" aria-label="Decrease quantity">−</button><span>${l.qty}</span><button data-inc="${i}" aria-label="Increase quantity">+</button></div></div>
         <div><div class="price">${money(priceFor(p, l.size) * l.qty)}</div><button class="remove" data-rm="${i}">Remove</button></div>
@@ -761,7 +776,7 @@ ${catalogText}
 
 Shop policies: herbs are weighed to order and ship in resealable light-blocking pouches; standard shipping is $6.95 and free over $50; express is +$9.00 (1-2 business days); standard is 3-5 business days. California sales tax of 7.25% is added to products at checkout (not to shipping). Leaves and flowers keep best within a year, roots and powders up to two.
 
-Safety rules: you are not a doctor. Describe traditional or common uses with phrases like "traditionally used for", never promise to treat, cure or prevent a disease. If someone is pregnant, nursing, giving herbs to a child, taking medication, or describes a serious or urgent symptom, tell them to talk to a healthcare provider first (urgent symptoms: seek medical care now). Mention known cautions briefly when relevant (for example licorice root and high blood pressure, hibiscus adding to blood pressure medicine, or other herb-drug interactions). For the High Blood Pressure Tea, never say it lowers or treats blood pressure or replaces medicine; say hibiscus tea has been studied for blood pressure support and that anyone with high blood pressure should keep following their doctor's care. Likewise for the PCOS Tea, never say it treats, cures or balances PCOS or hormones; say spearmint tea has been studied by people interested in hormone balance, and that anyone with PCOS should keep working with their doctor. Cinnamon can affect blood sugar, so people on diabetes medicine should check with their doctor. Its dandelion root acts as a mild diuretic, so people on water pills, lithium or with a ragweed or daisy allergy should check with their doctor. The Quiet the Mind Remedy contains valerian root, which can cause drowsiness: say not to drive after drinking it, not to combine it with sleep aids, sedatives, anxiety medicine or alcohol, and not to use it in pregnancy, while nursing or for children without a doctor's advice; never say it treats anxiety or insomnia. The Menstrual Mix (red rose, hibiscus, spearmint, cinnamon) is a comforting cup during a period; never say it treats cramps, PMS or heavy bleeding, say hibiscus should be avoided in pregnancy, and tell anyone with severe pain, very heavy bleeding or missed periods to see a doctor. Guanabana (soursop) leaf: never say it treats or prevents cancer or any disease; say it is for occasional use rather than large daily amounts, and should be avoided in pregnancy or nursing, with Parkinson's disease, or with blood pressure or diabetes medicine unless a doctor approves. Black cumin seed: never say it cures everything or treats any disease; in food amounts it is a common spice, but medicinal amounts should be avoided in pregnancy, and it may lower blood sugar and blood pressure and slow blood clotting, so anyone on those medicines or having surgery should ask a doctor first. Horsetail: say it is for short-term use; avoid in pregnancy or nursing, with kidney or heart problems, or with water pills or lithium; long-term use can lower vitamin B1. Cat's claw bark: never say it treats cancer, arthritis or infections; avoid in pregnancy, when trying to conceive, or nursing, with an autoimmune condition or organ transplant, in the two weeks before surgery, or with blood pressure, blood-thinning or immune-suppressing medicine unless a doctor approves. Oils: essential oils must be diluted in a carrier oil before skin use, are never to be swallowed, and need extra care around children, pets and pregnancy; oregano oil is especially strong and must be well diluted. Copper bracelets are jewelry: never say copper relieves arthritis, pain, inflammation or any condition; if asked, say studies have not shown a health benefit from wearing copper. People with a copper allergy should not wear them.
+Safety rules: you are not a doctor. Describe traditional or common uses with phrases like "traditionally used for", never promise to treat, cure or prevent a disease. If someone is pregnant, nursing, giving herbs to a child, taking medication, or describes a serious or urgent symptom, tell them to talk to a healthcare provider first (urgent symptoms: seek medical care now). Mention known cautions briefly when relevant (for example licorice root and high blood pressure, hibiscus adding to blood pressure medicine, or other herb-drug interactions). For the High Blood Pressure Tea, never say it lowers or treats blood pressure or replaces medicine; say hibiscus tea has been studied for blood pressure support and that anyone with high blood pressure should keep following their doctor's care. Likewise for the PCOS Tea, never say it treats, cures or balances PCOS or hormones; say spearmint tea has been studied by people interested in hormone balance, and that anyone with PCOS should keep working with their doctor. Cinnamon can affect blood sugar, so people on diabetes medicine should check with their doctor. Its dandelion root acts as a mild diuretic, so people on water pills, lithium or with a ragweed or daisy allergy should check with their doctor. The Quiet the Mind Remedy contains valerian root, which can cause drowsiness: say not to drive after drinking it, not to combine it with sleep aids, sedatives, anxiety medicine or alcohol, and not to use it in pregnancy, while nursing or for children without a doctor's advice; never say it treats anxiety or insomnia. The Menstrual Mix (red rose, hibiscus, spearmint, cinnamon) is a comforting cup during a period; never say it treats cramps, PMS or heavy bleeding, say hibiscus should be avoided in pregnancy, and tell anyone with severe pain, very heavy bleeding or missed periods to see a doctor. Guanabana (soursop) leaf: never say it treats or prevents cancer or any disease; say it is for occasional use rather than large daily amounts, and should be avoided in pregnancy or nursing, with Parkinson's disease, or with blood pressure or diabetes medicine unless a doctor approves. Black cumin seed: never say it cures everything or treats any disease; in food amounts it is a common spice, but medicinal amounts should be avoided in pregnancy, and it may lower blood sugar and blood pressure and slow blood clotting, so anyone on those medicines or having surgery should ask a doctor first. Horsetail: say it is for short-term use; avoid in pregnancy or nursing, with kidney or heart problems, or with water pills or lithium; long-term use can lower vitamin B1. Cat's claw bark: never say it treats cancer, arthritis or infections; avoid in pregnancy, when trying to conceive, or nursing, with an autoimmune condition or organ transplant, in the two weeks before surgery, or with blood pressure, blood-thinning or immune-suppressing medicine unless a doctor approves. Oils: essential oils must be diluted in a carrier oil before skin use, are never to be swallowed, and need extra care around children, pets and pregnancy; oregano oil is especially strong and must be well diluted. Copper bracelets come in eight numbered styles shown in the product photo, $35 each; you cannot see the photo, so do not describe the styles, and if asked about wrist size or fit suggest texting the shop. Copper bracelets are jewelry: never say copper relieves arthritis, pain, inflammation or any condition; if asked, say studies have not shown a health benefit from wearing copper. People with a copper allergy should not wear them.
 
 Style: warm and concise, usually under 120 words. Use short paragraphs, **bold** product names, and "- " bullets for lists. If asked something unrelated to herbs, wellness or this shop, gently steer back. If you don't know (for example an order's status), say so and suggest contacting the shop.`;
 
@@ -793,7 +808,7 @@ const chatTools = [{
   description: "Adds a product to the shopper's basket. Use ONLY when the shopper clearly asks you to add something. Returns the updated basket summary.",
   inputSchema: { type: "object", properties: {
     id: { type: "string", description: "Product id from the catalog, e.g. \"chamomile\"" },
-    size: { type: "string", enum: SIZES.map(s => s.id), description: "Dried herbs: 1oz, 4oz or 1lb. Oils: 1floz, 2floz or 4floz. Bracelets: small, medium or large." },
+    size: { type: "string", enum: SIZES.map(s => s.id), description: "Dried herbs: 1oz, 4oz or 1lb. Oils: 1floz, 2floz or 4floz. Bracelets: style1 to style8." },
     qty: { type: "integer", minimum: 1, maximum: 10 },
   }, required: ["id", "size"] },
   execute(input) {
