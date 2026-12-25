@@ -48,10 +48,9 @@ const PRODUCTS = {
   "quiet-mind":    { name: "Quiet the Mind Remedy", price: 6.5 },
   "menstrual-mix": { name: "Menstrual Mix", price: 6.25 },
   "oregano-eo":    { name: "Oregano Essential Oil", price: 14.0, oil: true },
-  // Set the price here and remove soldOut (and soon on the website) to start selling
-  "copper-bracelet": { name: "Copper Bracelet", price: 0, bracelet: true, soldOut: true },
+  "copper-bracelet": { name: "Copper Bracelet", price: 35, bracelet: true },
 };
-// Dried herbs sell by weight, oils by volume, bracelets by wrist size
+// Dried herbs sell by weight, oils by volume, bracelets by numbered style
 const SIZES = {
   "1oz":   { label: "1 oz", mult: 1, kind: "herb" },
   "4oz":   { label: "4 oz", mult: 3.4, kind: "herb" },
@@ -59,9 +58,14 @@ const SIZES = {
   "1floz": { label: "1 fl oz", mult: 1, kind: "oil" },
   "2floz": { label: "2 fl oz", mult: 1.8, kind: "oil" },
   "4floz": { label: "4 fl oz", mult: 3.2, kind: "oil" },
-  small:   { label: "Small", mult: 1, kind: "bracelet" },
-  medium:  { label: "Medium", mult: 1, kind: "bracelet" },
-  large:   { label: "Large", mult: 1, kind: "bracelet" },
+  style1:  { label: "Style 1", mult: 1, kind: "bracelet" },
+  style2:  { label: "Style 2", mult: 1, kind: "bracelet" },
+  style3:  { label: "Style 3", mult: 1, kind: "bracelet" },
+  style4:  { label: "Style 4", mult: 1, kind: "bracelet" },
+  style5:  { label: "Style 5", mult: 1, kind: "bracelet" },
+  style6:  { label: "Style 6", mult: 1, kind: "bracelet" },
+  style7:  { label: "Style 7", mult: 1, kind: "bracelet" },
+  style8:  { label: "Style 8", mult: 1, kind: "bracelet" },
 };
 const SHIPPING_CENTS = 695, FREE_AT_CENTS = 5000, EXPRESS_CENTS = 900;
 const TAX_PERCENT = "7.25";   // sales tax on products, not shipping. Keep in sync with the website's TAX_RATE.
